@@ -4,6 +4,8 @@
 
 2048 in the terminal, written in Lean 4, with a solver that plays to a 131072 tile and Lean proofs about the game and the solver.
 
+![A finished solver game with a 131072 tile and 3,932,100 points](docs/screenshot.png)
+
 ## Play
 
 Install Lean with [elan](https://github.com/leanprover/elan) (`brew install elan-init` on a Mac), then:
