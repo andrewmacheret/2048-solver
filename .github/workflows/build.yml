@@ -1,0 +1,30 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'Game2048Replay/turns.txt'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build, run the tests and check the proofs
+        run: lake build
+      - name: Check the replay proof's axioms
+        run: |
+          printf 'import Game2048Replay\n#print axioms Game2048.Replay.bestScore\n' > Axioms.lean
+          lake env lean Axioms.lean | tee axioms.txt
+          ! grep -q ofReduceBool axioms.txt
+      - name: Scenarios
+        run: lake exe scenarios
